@@ -471,14 +471,18 @@ function build(index){
   while(main[n].station||main[n].finish)n++;
   let p=main[n];p.moving=p.fragile=p.bounce=false;
   if(index>=2&&j%2===1){
-   /* 岔路離主線更遠；第四、五關岔路島較小、中途島有裂痕，更具挑戰。 */
-   const length=3+(index+j)%3,sign=j%4===1?1:-1,reach=240+index*45;let prev=p;
+   /* 岔路為弧形踏腳石橋：島數依離主線距離自動增加，
+      每一跳都落在手機畫面可點擊範圍內；第四、五關隔島有裂痕。 */
+   const reach=240+index*45,sign=j%4===1?1:-1;
+   const length=Math.min(Math.max(3,Math.ceil(reach/46)),l.count-1-n);
+   const startBx=main[n].bx,endBx=main[n+length].bx;let prev=p;
    for(let k=0;k<length;k++){
-    const src=main[n+k],x=src.bx+sign*(reach+Math.sin((k+1)/(length+1)*Math.PI)*50);
+    const f=(k+1)/(length+1),src=main[n+k];
+    const x=startBx+(endBx-startBx)*f+sign*reach*Math.sin(f*Math.PI);
     const q={
      id:islands.length,node:n+k,x,y:src.y-10,bx:x,rx:index>=3?66:76,ry:index>=3?47:53,
      type:index===4?"wall":index===3?"crate":index===2?"donut":"grass",
-     station:false,finish:false,wide:false,moving:false,fragile:index>=3&&k<length-1,bounce:false,visited:false,
+     station:false,finish:false,wide:false,moving:false,fragile:index>=3&&k>0&&k<length-1&&k%2===1,bounce:false,visited:false,
      phase:k,crack:-1,gone:false,next:null,branchTo:null,branch:true,
      from:prev.id,start:main[n].id,step:0
     };
