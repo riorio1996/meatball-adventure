@@ -98,6 +98,8 @@ const mini=$("minimap"),mc=mini.getContext("2d");
 const INK="#292a24",CREAM="#fffef8",GOLD="#c3a247",GREEN="#84944c";
 /* 沿用舊版正式紀錄，測試功能已完全移除。 */
 const KEY="meatball-themed-adventure-v4";
+/* 遊戲版本號：每次更新遊戲內容時 +1，顯示於主選單底部。 */
+const VERSION="v2";
 const reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const L=[
  {name:"岩漿小島",icon:"🌋",count:44,bones:3,coins:20,rests:1,lava:true,bg:"#c97960",house:"火山石屋",tip:"點小島跳躍；落入岩漿扣一顆心。"},
@@ -611,7 +613,8 @@ function menu(){
  <h2>Meatball 的尋寶冒險</h2><p>五座奇妙島嶼，十九枚骨頭徽章。<br>背上背包，一起去尋寶！</p>
  ${profile.current?`<button id="continue">繼續正式冒險</button><p class="small">${L[profile.current.level].name}｜從最近啟用的狗屋出發<br>已收集金幣與徽章保留</p>`:""}
  <button id="choose">自由選擇關卡</button><button id="rank" class="quiet">🏆 全球榜單</button><button id="album" class="quiet">徽章收藏冊</button>${help()}
- <p class="small ${storageOK?"":"warning"}" data-storage-note>${storageNote()}</p>`);
+ <p class="small ${storageOK?"":"warning"}" data-storage-note>${storageNote()}</p>
+ <p class="small" style="opacity:.72">遊戲版本 ${VERSION}</p>`);
  const p=$("portrait").getContext("2d");p.translate(150,241);drawDog(p,{face:4,walk:0},2.2);
  if($("continue"))$("continue").onclick=()=>begin(profile.current.level,true);
  $("choose").onclick=mapMenu;$("rank").onclick=leaderboard;$("album").onclick=album;storageUI();
