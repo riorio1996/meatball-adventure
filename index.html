@@ -35,6 +35,9 @@ h1{margin:0;font-size:clamp(13px,3.3vw,21px)}
 .card button{padding:12px 15px;margin:5px;border:2px solid #68784e;border-radius:13px;background:#8da46c;color:#fff9eb;font-weight:750;box-shadow:0 3px #68784e}
 .card button.quiet{background:#fff7e9;color:#765d48;border-color:#c7ae91;box-shadow:0 3px #d4bea1}
 .card button.gold{background:#cfac62;border-color:#9b7a3f;box-shadow:0 3px #9b7a3f}
+.langRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.card button.lang{padding:8px 13px;font-size:13px;margin:2px}
+.card button.lang.on{background:#8da46c;color:#fff9eb;border-color:#68784e;box-shadow:0 3px #68784e}
 .card input{width:min(280px,86%);padding:11px 13px;margin:4px auto;border:2px solid #c7ae91;border-radius:12px;background:#fffdf6;color:#624b3b;font:inherit;text-align:center;display:block}
 .card input:focus-visible{outline:3px solid #e8aa45;outline-offset:2px}
 .lbList{display:grid;gap:6px;margin:14px 0;text-align:left;font-size:13px}
@@ -99,7 +102,254 @@ const INK="#292a24",CREAM="#fffef8",GOLD="#c3a247",GREEN="#84944c";
 /* 沿用舊版正式紀錄，測試功能已完全移除。 */
 const KEY="meatball-themed-adventure-v4";
 /* 遊戲版本號：每次更新遊戲內容時 +1，顯示於主選單底部。 */
-const VERSION="v2";
+const VERSION="v3";
+/* ===== 多語系（中文／日本語 N4／English 小學程度） ===== */
+let lang="zh";
+const LANG_NAMES={zh:"中文",ja:"日本語",en:"English"};
+const LTXT={
+ zh:[
+  {name:"岩漿小島",tip:"點小島跳躍；落入岩漿扣一顆心。",house:"火山石屋"},
+  {name:"西瓜漂浮灣",tip:"水面可游泳，小心大範圍巡游、忽大忽小的榴槤。",house:"西瓜小屋"},
+  {name:"甜甜圈樂園",tip:"尖刺大範圍巡游，糖漿漩渦會忽大忽小並減速。",house:"甜甜圈屋"},
+  {name:"熔岩木棧道",tip:"裂痕平台踩上兩秒後崩塌。",house:"精緻小木屋"},
+  {name:"岩漿終點城堡",tip:"收齊徽章，抵達石牆城堡。",house:"迷你城堡屋"}
+ ],
+ ja:[
+  {name:"マグマの島",tip:"島をタップしてジャンプ。マグマに落ちるとハートが1つへります。",house:"石の犬小屋"},
+  {name:"スイカの海",tip:"水の上はおよげます。大きくなったり小さくなったりするドリアンに気をつけて。",house:"スイカの犬小屋"},
+  {name:"ドーナツランド",tip:"とげに気をつけて。うずまきは大きさが変わって、スピードがおそくなります。",house:"ドーナツの犬小屋"},
+  {name:"木の道",tip:"ひびのある島は、乗って2秒でこわれます。",house:"木の犬小屋"},
+  {name:"ゴールのお城",tip:"バッジを全部集めて、お城に行きましょう。",house:"お城の犬小屋"}
+ ],
+ en:[
+  {name:"Lava Island",tip:"Tap an island to jump. Lava takes one heart.",house:"Stone Doghouse"},
+  {name:"Watermelon Bay",tip:"You can swim here. Watch out for durians that grow and shrink!",house:"Melon Doghouse"},
+  {name:"Donut Land",tip:"Spiky candy hurts. The swirls change size and slow you down.",house:"Donut Doghouse"},
+  {name:"Wooden Path",tip:"Cracked islands break 2 seconds after you land.",house:"Wood Doghouse"},
+  {name:"Lava Castle",tip:"Get all badges and reach the castle!",house:"Castle Doghouse"}
+ ]
+};
+const TXT={
+zh:{
+ gameTitle:"Meatball 的尋寶冒險",music:"音樂",fx:"音效",on:"開",off:"關",pause:"暫停",colon:"：",
+ mapTitle:"當關地圖",mapLegend:"● 你　◆ 徽章　■ 狗屋",
+ noSaveShort:"無法永久儲存：目前僅保留本次遊玩進度",
+ menuIntro:"五座奇妙島嶼，十九枚骨頭徽章。<br>背上背包，一起去尋寶！",
+ contGame:"繼續正式冒險",contSub:"｜從最近啟用的狗屋出發<br>已收集金幣與徽章保留",
+ choose:"自由選擇關卡",rank:"🏆 全球榜單",album:"徽章收藏冊",version:"遊戲版本",
+ saveOk:"遊戲紀錄會自動儲存在此瀏覽器：進度、最高分、徽章與暱稱重開後仍會保留；清除瀏覽資料或換裝置則不會保留。",
+ saveFail:"此環境無法永久儲存：目前僅保留本次遊玩進度，關閉或重新載入後可能遺失。",
+ mapMenuTitle:"五站尋寶地圖 🗺️",mapMenuSub:"五關全部開放，選一站出發吧！",
+ best:"最高分",collect:"收藏",resthouse:"座途中狗屋",backMenu:"返回主選單",
+ introGoal1:"收齊 ",introGoal2:" 枚骨頭徽章並抵達終點。",
+ introWarn:"從頭開始會取代正式續玩存檔；永久收藏及最高分保留。",
+ contLevel:"繼續這一關",resumeSub:"從最近啟用的狗屋出發，已收集物品保留。",
+ startOver:"從頭開始",backMap:"返回地圖",
+ newAdvTitle:"開始新的冒險？",newAdvWarn1:"將取代「",newAdvWarn2:"」的續玩存檔。",
+ newAdvKeep:"永久收藏與最高分會保留。",startBtn:"開始 ",backBtn:"返回",
+ albumTitle:"骨頭徽章收藏冊 🦴",albumCount:"永久收藏",
+ albumNote:"永久收藏保留；重玩仍需收齊本關徽章。",
+ lbTitle:"全球榜單 🏆",lbSub:"成績為五關最高分合計（滿分 1500），完成任一關卡後自動更新。",
+ lbPlaceholder:"輸入你的暱稱（最多 12 字）",lbSave:"儲存暱稱並上傳成績",
+ lbLocal:"目前為本機榜單（僅此瀏覽器）。開啟線上版才會與所有玩家共用全球榜單。",
+ lbConnecting:"全球榜單連線中…以下先顯示本機榜單。",
+ lbGlobal:"全球榜單：與所有玩家共用，完成關卡後自動更新成績。",
+ lbReadOnly:"全球榜單（唯讀）：請先登入才能上傳成績。",
+ lbEmpty:"還沒有任何成績，完成一關就會上榜！",lbNeedName:"請先輸入暱稱。",
+ lbSending:"上傳中…",lbSent:"成績已上傳全球榜單 ✓",
+ lbSavedLocalOnline:"已儲存到本機榜單；全球榜單需登入或暫時無法連線。",
+ lbSavedLocal:"已儲存到本機榜單 ✓（開啟線上版才會上傳全球榜單）",
+ cleared:"通關",anon:"匿名玩家",pts:"分",coins:"金幣",badgesWord:"永久徽章",freePlay:"五關自由選擇",
+ pauseTitle:"暫停冒險 ☕",badgeWord:"徽章",
+ pauseNote:"若離開後續玩，將從最近啟用的狗屋出發；已收集物品保留。",
+ resume:"繼續冒險",restart:"重玩本關",menuBtn:"主選單",
+ restartTitle:"重新開始這一關？",restartNote:"本次收集與狗屋進度會重置。<br>永久收藏與最高分保留。",
+ restartYes:"重新開始",restartNo:"繼續原本冒險",
+ sleepNote:"生命補滿 ♥♥♥<br>睡飽再繼續冒險。",wake:"起床繼續冒險",
+ overTitle:"再試一次，Meatball 💛",overNote:"生命用完，本關從頭開始。<br>永久收藏與最高分不會消失。",retry:"重玩本關",
+ winTitle:"尋寶成功 🏆",coinWord:"金幣",
+ winSaved:"通關及最高分已儲存。",winNoSave:"通關及最高分已在本次遊玩中保留，無法永久儲存。",
+ winNick1:"榜單成績已以「",winNick2:"」更新。",
+ winNoNick:"尚未設定暱稱，成績以「匿名玩家」列入榜單；可在全球榜單頁輸入暱稱。",
+ goHome:"帶著寶藏回家",nextLevel:"前往下一關",
+ endTitle:"晚安，Meatball 🌙",
+ endNote:"背包放好，寶藏收好。<br>夢裡還有西瓜、甜甜圈與小小城堡。",
+ endTotal:"最高分合計",openAlbum:"打開收藏冊",
+ tutTitle:"準備出發！🐾",
+ tut1:"① <strong>點小島跳躍</strong><br>直接點想去的小島，跳躍距離不限。",
+ tut2:"② <strong>空中再點一下二段跳</strong><br>每次跳躍限一次，目的地不變；觸發時會出現小氣圈。",
+ tut3:"③ <strong>進狗屋補滿生命</strong><br>站在狗屋小島上，點狗屋或「進狗屋」按鈕。",
+ tutNote:"續玩從最近啟用的狗屋出發，已收集金幣與徽章保留。<br>左下地圖僅供查看，五關都能自由選擇。",
+ tutGo:"開始冒險",
+ helpTitle:"操作與冒險規則",
+ helpBody:"點小島跳躍，距離不限。岸上點水面跳入水中，水中點水面游過去。<br>手機：空中再點一下遊戲畫面觸發二段跳，目的地不變；每次跳躍限一次。<br>方向鍵／WASD：移動。空白鍵：跳躍與二段跳。<br>E：下一座島。Q：徽章岔路。F：進狗屋。P／Esc：暫停。<br>站在狗屋小島上，點狗屋或「進狗屋」即可入屋補滿生命。<br>游泳速度為走路的 70%。榴槤與尖刺扣一顆心；漩渦只減速。<br>部分障礙物會忽大忽小，變大時更危險。<br>每一關都有虛線標示的地圖邊界。<br>岩漿扣一顆心並送回啟用的狗屋。生命用完，本關重來，永久收藏保留。<br>裂痕平台踩上兩秒後崩塌；移動平台會帶著角色移動；彈跳平台跨到下下座島。<br>收齊徽章並抵達終點即可通關；徽章與金幣不會出現在同一座島。<br>完成任一關卡後，五關最高分合計會自動更新到榜單。<br>音樂與音效可分別開啟，全部由程式合成。",
+ hintStart:"點小島跳躍 · 空中再點一下二段跳",
+ houseOn:"狗屋已啟用",hintHouse:"點狗屋或「進狗屋」，一鍵休息補滿生命",
+ hintDouble:"二段跳成功！落地後可再次使用。",
+ hintFragile:"裂痕平台：兩秒後崩塌，快跳走！",
+ hintMoving:"移動島會帶著你移動；點目的地跳過去。",
+ hintBounce:"彈跳平台：直接跨到下下座島！",
+ hintSwim:"點水面游泳 · 點小島跳上岸 · 避開水面障礙",
+ hintBound:"已到地圖邊界，回到路線上吧！",
+ lavaLong:"落入岩漿！回狗屋休息可補血。",lavaShort:"岩漿傷害 −♥",
+ hurtDurian:"榴槤傷害 −♥",hurtSpike:"尖刺傷害 −♥",
+ backFork:"已返回岔路入口，沿金色虛線尋找徽章。",backBadge:"已返回未收集徽章的小島。",
+ noSaveToast:"無法永久儲存，目前僅保留本次遊玩進度。",noAudio:"此環境無法播放聲音。",
+ resumeToast:"從最近啟用的狗屋出發，已收集物品保留。",
+ ctxHouse:"🏠 進狗屋 · 補滿生命",ctxReturn:"🦴 返回未收集徽章處",
+ goal:"本關終點",castleExit:"城堡出口",welcomeHome:"歡迎回家，Meatball"
+},
+ja:{
+ gameTitle:"Meatballのたからさがし",music:"音楽",fx:"サウンド",on:"オン",off:"オフ",pause:"ポーズ",colon:"：",
+ mapTitle:"マップ",mapLegend:"● あなた　◆ バッジ　■ 犬小屋",
+ noSaveShort:"セーブできません：今回のプレイだけ記録されます",
+ menuIntro:"5つのふしぎな島と、19このほねバッジ。<br>リュックをせおって、たからさがしに出発！",
+ contGame:"つづきから",contSub:"｜犬小屋からスタート<br>集めた物はそのまま",
+ choose:"ステージをえらぶ",rank:"🏆 ランキング",album:"バッジコレクション",version:"ゲームバージョン",
+ saveOk:"きろくはこのブラウザに自動でセーブされます。データを消したり、ほかの機械であそぶと、きろくは残りません。",
+ saveFail:"ここではセーブできません。今回のプレイだけ記録されます。",
+ mapMenuTitle:"ステージマップ 🗺️",mapMenuSub:"どのステージからでもあそべます！",
+ best:"ハイスコア",collect:"バッジ",resthouse:"か所の犬小屋",backMenu:"メニューにもどる",
+ introGoal1:"ほねバッジを ",introGoal2:" こ集めて、ゴールへ行こう。",
+ introWarn:"はじめからスタートすると、つづきのセーブは消えます。バッジとハイスコアは残ります。",
+ contLevel:"このステージのつづきから",resumeSub:"犬小屋からスタート。集めた物はそのまま。",
+ startOver:"はじめから",backMap:"マップにもどる",
+ newAdvTitle:"新しいぼうけんを始めますか？",newAdvWarn1:"「",newAdvWarn2:"」のつづきのセーブが消えます。",
+ newAdvKeep:"バッジとハイスコアは残ります。",startBtn:"スタート：",backBtn:"もどる",
+ albumTitle:"ほねバッジコレクション 🦴",albumCount:"あつめたバッジ",
+ albumNote:"バッジはずっと残ります。もう一度あそぶ時は、また集めてね。",
+ lbTitle:"ランキング 🏆",lbSub:"スコアは5ステージのハイスコアの合計です（さいこう1500点）。クリアすると自動で更新されます。",
+ lbPlaceholder:"ニックネーム（12文字まで）",lbSave:"名前をセーブしてスコアを送る",
+ lbLocal:"これはこのブラウザだけのランキングです。",
+ lbConnecting:"ランキングにせつぞく中…今はこのブラウザの記録です。",
+ lbGlobal:"みんなのランキングです。クリアすると自動で更新されます。",
+ lbReadOnly:"スコアを送るにはログインしてください。",
+ lbEmpty:"まだ記録がありません。1ステージクリアでのります！",lbNeedName:"名前を入れてください。",
+ lbSending:"そうしん中…",lbSent:"スコアを送りました ✓",
+ lbSavedLocalOnline:"このブラウザに記録しました。ランキングにはログインが必要です。",
+ lbSavedLocal:"このブラウザに記録しました ✓",
+ cleared:"クリア",anon:"ななしさん",pts:"点",coins:"コイン",badgesWord:"バッジ",freePlay:"すきなステージをあそべます",
+ pauseTitle:"ひとやすみ ☕",badgeWord:"バッジ",
+ pauseNote:"やめても、犬小屋からつづきができます。",
+ resume:"つづける",restart:"やりなおす",menuBtn:"メニュー",
+ restartTitle:"このステージをやりなおしますか？",restartNote:"このステージの進みはリセットされます。<br>バッジとハイスコアは残ります。",
+ restartYes:"やりなおす",restartNo:"つづける",
+ sleepNote:"ハートが全部もどりました ♥♥♥<br>ゆっくり休んで、また出発！",wake:"おきて出発！",
+ overTitle:"もう一回がんばろう、Meatball 💛",overNote:"ハートがなくなりました。このステージをはじめからやりましょう。<br>バッジは消えません。",retry:"もう一回",
+ winTitle:"クリア！ 🏆",coinWord:"コイン",
+ winSaved:"きろくをセーブしました。",winNoSave:"今回だけ記録されます。",
+ winNick1:"「",winNick2:"」でランキングを更新しました。",
+ winNoNick:"名前がまだです。「ななしさん」でランキングにのりました。ランキングのページでかえられます。",
+ goHome:"たからを持って帰る",nextLevel:"つぎのステージへ",
+ endTitle:"おやすみ、Meatball 🌙",
+ endNote:"リュックをおいて、たからもしまった。<br>ゆめの中にも、スイカとドーナツとお城。",
+ endTotal:"ハイスコア合計",openAlbum:"コレクションを見る",
+ tutTitle:"出発じゅんび！🐾",
+ tut1:"① <strong>島をタップしてジャンプ</strong><br>行きたい島をタップするだけ。どんなに遠くてもOK。",
+ tut2:"② <strong>空中でもう一回タップで2だんジャンプ</strong><br>1回のジャンプで1回だけ使えます。",
+ tut3:"③ <strong>犬小屋でハート回復</strong><br>犬小屋の島で、犬小屋をタップしてね。",
+ tutNote:"つづきは犬小屋からスタート。集めた物はそのまま。<br>左下のマップは見るだけです。",
+ tutGo:"ぼうけんスタート！",
+ helpTitle:"あそび方",
+ helpBody:"島をタップしてジャンプ。きょりはどんなに遠くてもOK。<br>水の上をタップするとおよげます（マグマはダメ！）。<br>空中でもう一回タップすると2だんジャンプ。<br>キーボード：やじるしキー／WASDで移動、スペースでジャンプ。<br>E：つぎの島。Q：バッジの分かれ道。F：犬小屋。P：ポーズ。<br>犬小屋をタップすると、ハートが全部もどります。<br>ドリアンととげはハート−1。うずまきはおそくなるだけ。<br>マグマに落ちるとハート−1で、犬小屋にもどります。<br>ひびのある島は2秒でこわれます。<br>バッジを全部集めてゴールするとクリア！<br>音楽とサウンドは上のボタンでオンにできます。",
+ hintStart:"島をタップでジャンプ · 空中でもう一回タップ",
+ houseOn:"犬小屋スタンバイOK",hintHouse:"犬小屋をタップでハート回復",
+ hintDouble:"2だんジャンプせいこう！",
+ hintFragile:"ひびの島！2秒でこわれるよ！",
+ hintMoving:"うごく島に乗っています。つぎの島をタップ！",
+ hintBounce:"ジャンプ台！とおくまでとびます！",
+ hintSwim:"水の上をタップでおよぐ · 島をタップで上がる",
+ hintBound:"マップのはしです。もどりましょう！",
+ lavaLong:"マグマに落ちた！犬小屋で回復してね。",lavaShort:"マグマ −♥",
+ hurtDurian:"ドリアン −♥",hurtSpike:"とげ −♥",
+ backFork:"分かれ道の入口にもどりました。金色の道をすすんでね。",backBadge:"バッジの島にもどりました。",
+ noSaveToast:"セーブできません。今回だけ記録されます。",noAudio:"ここでは音が出せません。",
+ resumeToast:"犬小屋からスタート。集めた物はそのまま。",
+ ctxHouse:"🏠 犬小屋に入る",ctxReturn:"🦴 バッジへもどる",
+ goal:"ゴール",castleExit:"お城の出口",welcomeHome:"おかえり、Meatball"
+},
+en:{
+ gameTitle:"Meatball's Treasure Hunt",music:"Music",fx:"Sound",on:"On",off:"Off",pause:"Pause",colon:": ",
+ mapTitle:"Map",mapLegend:"● You　◆ Badge　■ House",
+ noSaveShort:"Can't save here. Progress lasts only this time.",
+ menuIntro:"Five islands. Nineteen bone badges.<br>Put on your backpack. Let's find treasure!",
+ contGame:"Continue",contSub:" — start at your doghouse<br>You keep your coins and badges",
+ choose:"Choose a Level",rank:"🏆 Ranking",album:"Badge Book",version:"Game version",
+ saveOk:"The game saves in this browser. Your progress, best scores, badges and name will stay. If you clear browser data or use another device, they are gone.",
+ saveFail:"Can't save here. Progress lasts only this time.",
+ mapMenuTitle:"Level Map 🗺️",mapMenuSub:"All levels are open. Pick one!",
+ best:"Best",collect:"Badges",resthouse:"rest stops",backMenu:"Back to Menu",
+ introGoal1:"Get ",introGoal2:" bone badges and reach the goal.",
+ introWarn:"Starting over replaces your continue save. Badges and best scores stay.",
+ contLevel:"Continue this level",resumeSub:"Start at your doghouse. You keep your items.",
+ startOver:"Start Over",backMap:"Back to Map",
+ newAdvTitle:"Start a new adventure?",newAdvWarn1:"This replaces your save for \"",newAdvWarn2:"\".",
+ newAdvKeep:"Badges and best scores stay.",startBtn:"Start ",backBtn:"Back",
+ albumTitle:"Bone Badge Book 🦴",albumCount:"Badges",
+ albumNote:"Badges stay forever. To clear a level again, collect them again.",
+ lbTitle:"Ranking 🏆",lbSub:"Your score is your five best scores added up (max 1500). It updates when you finish a level.",
+ lbPlaceholder:"Your nickname (up to 12 letters)",lbSave:"Save name and send score",
+ lbLocal:"This ranking is only in this browser.",
+ lbConnecting:"Connecting... showing this browser's list for now.",
+ lbGlobal:"Everyone shares this ranking. It updates when you finish a level.",
+ lbReadOnly:"Log in to send your score.",
+ lbEmpty:"No scores yet. Finish a level to get on the list!",lbNeedName:"Please type a name.",
+ lbSending:"Sending...",lbSent:"Score sent! ✓",
+ lbSavedLocalOnline:"Saved in this browser. Log in to join the shared ranking.",
+ lbSavedLocal:"Saved in this browser ✓",
+ cleared:"Levels",anon:"Player",pts:"pts",coins:"Coins",badgesWord:"Badges",freePlay:"Play any level",
+ pauseTitle:"Paused ☕",badgeWord:"Badges",
+ pauseNote:"If you leave, you can continue from your doghouse.",
+ resume:"Keep Playing",restart:"Restart Level",menuBtn:"Menu",
+ restartTitle:"Restart this level?",restartNote:"This level starts over.<br>Badges and best scores stay.",
+ restartYes:"Restart",restartNo:"Keep Playing",
+ sleepNote:"Hearts are full ♥♥♥<br>Rest well, then go!",wake:"Wake Up and Go!",
+ overTitle:"Try again, Meatball 💛",overNote:"No hearts left. This level starts over.<br>Your badges are safe.",retry:"Play Again",
+ winTitle:"You did it! 🏆",coinWord:"Coins",
+ winSaved:"Saved your record.",winNoSave:"Saved for this time only.",
+ winNick1:"Ranking updated as \"",winNick2:"\".",
+ winNoNick:"No name yet, so you are \"Player\". You can change it on the Ranking page.",
+ goHome:"Take the treasure home",nextLevel:"Next Level",
+ endTitle:"Good night, Meatball 🌙",
+ endNote:"Backpack down, treasure safe.<br>Sweet dreams of melons, donuts and castles.",
+ endTotal:"Total best score",openAlbum:"Open Badge Book",
+ tutTitle:"Ready to go! 🐾",
+ tut1:"① <strong>Tap an island to jump</strong><br>Just tap where you want to go. Any distance is OK.",
+ tut2:"② <strong>Tap again in the air for a double jump</strong><br>You can use it once per jump.",
+ tut3:"③ <strong>Rest in a doghouse</strong><br>Stand on its island and tap the house.",
+ tutNote:"You continue from your doghouse. You keep your items.<br>The little map is just for looking.",
+ tutGo:"Start Adventure!",
+ helpTitle:"How to Play",
+ helpBody:"Tap an island to jump. Any distance is OK.<br>Tap the water to swim (not the lava!).<br>Tap again in the air for a double jump.<br>Keyboard: arrows/WASD to move, Space to jump.<br>E: next island. Q: badge path. F: doghouse. P: pause.<br>Tap a doghouse to fill your hearts.<br>Durians and spikes take one heart. Swirls only slow you down.<br>Lava takes one heart and sends you back to your doghouse.<br>Cracked islands break 2 seconds after you land.<br>Get all badges and reach the goal to win!<br>Turn on music and sound with the top buttons.",
+ hintStart:"Tap an island to jump · Tap again in the air",
+ houseOn:"Doghouse ready!",hintHouse:"Tap the house to fill your hearts",
+ hintDouble:"Double jump!",
+ hintFragile:"Cracked island! It breaks in 2 seconds!",
+ hintMoving:"This island moves. Tap the next one!",
+ hintBounce:"Bounce pad! It jumps you far!",
+ hintSwim:"Tap water to swim · Tap an island to get out",
+ hintBound:"Map edge! Go back!",
+ lavaLong:"You fell in lava! Rest in a doghouse.",lavaShort:"Lava −♥",
+ hurtDurian:"Durian −♥",hurtSpike:"Spikes −♥",
+ backFork:"Back at the fork. Follow the gold path!",backBadge:"Back at the badge island.",
+ noSaveToast:"Can't save. This time only.",noAudio:"Sound doesn't work here.",
+ resumeToast:"Start at your doghouse. You keep your items.",
+ ctxHouse:"🏠 Enter doghouse",ctxReturn:"🦴 Go to missed badge",
+ goal:"GOAL",castleExit:"Castle Exit",welcomeHome:"Welcome home, Meatball"
+}
+};
+const T=k=>TXT[lang][k]??TXT.zh[k]??k;
+function applyLang(){
+ for(let i=0;i<5;i++)Object.assign(L[i],LTXT[lang][i]);
+ document.title=T("gameTitle");
+ $("musicBtn").textContent=T("music")+T("colon")+(musicOn?T("on"):T("off"));
+ $("fxBtn").textContent=T("fx")+T("colon")+(fxOn?T("on"):T("off"));
+ $("pauseBtn").textContent=T("pause");
+ $("mapHeading").textContent=T("mapTitle");
+ $("mapLegend").textContent=T("mapLegend");
+ $("storageStatus").textContent=T("noSaveShort");
+ if(mode==="menu"&&$("overlay").style.display!=="none"&&!dog)document.title=T("gameTitle");
+}
 const reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const L=[
  {name:"岩漿小島",icon:"🌋",count:44,bones:3,coins:20,rests:1,lava:true,bg:"#c97960",house:"火山石屋",tip:"點小島跳躍；落入岩漿扣一顆心。"},
@@ -120,7 +370,7 @@ let bounds={left:-1e9,right:1e9,top:-1e9,bottom:1e9};
 const keys=new Set();
 
 function fresh(){
- return {version:4,best:Array(5).fill(0),cleared:Array(5).fill(false),collection:L.map(l=>Array(l.bones).fill(false)),current:null,guided:false,nickname:""};
+ return {version:4,best:Array(5).fill(0),cleared:Array(5).fill(false),collection:L.map(l=>Array(l.bones).fill(false)),current:null,guided:false,nickname:"",lang:"zh"};
 }
 function load(){
  const p=fresh();
@@ -137,20 +387,20 @@ function load(){
    });
    p.guided=!!s.guided;
    p.nickname=cleanName(s.nickname);
+   if(["zh","ja","en"].includes(s.lang))p.lang=s.lang;
    if(s.current&&Number.isInteger(s.current.level)&&s.current.level>=0&&s.current.level<5&&Array.isArray(s.current.taken))p.current=s.current;
   }
  }catch(e){}
  return p;
 }
 const profile=load();
+lang=["zh","ja","en"].includes(profile.lang)?profile.lang:"zh";
 function storageUI(){
  $("storageStatus").style.display=storageOK?"none":"block";
  document.querySelectorAll("[data-storage-note]").forEach(el=>el.textContent=storageNote());
 }
 function storageNote(){
- return storageOK?
- "遊戲紀錄會自動儲存在此瀏覽器：進度、最高分、徽章與暱稱重開後仍會保留；清除瀏覽資料或換裝置則不會保留。":
- "此環境無法永久儲存：目前僅保留本次遊玩進度，關閉或重新載入後可能遺失。";
+ return storageOK?T("saveOk"):T("saveFail");
 }
 function persist(){
  try{localStorage.setItem(KEY,JSON.stringify(profile));storageOK=true}
@@ -158,7 +408,7 @@ function persist(){
   storageOK=false;
   if(!storageWarned){
    storageWarned=true;
-   say("無法永久儲存，目前僅保留本次遊玩進度。",4);
+   say(T("noSaveToast"),4);
   }
  }
  storageUI();
@@ -189,7 +439,7 @@ const lbReady=(async()=>{
 const totalScore=()=>profile.best.reduce((a,b)=>a+b,0);
 function boardEntry(v){
  return {
-  name:cleanName(v?.name)||"匿名玩家",
+  name:cleanName(v?.name)||T("anon"),
   total:clamp(Math.floor(number(v?.total)),0,1500),
   cleared:clamp(Math.floor(number(v?.cleared)),0,5),
   badges:clamp(Math.floor(number(v?.badges)),0,19),
@@ -231,7 +481,7 @@ function renderBoard(el,rows){
  el.textContent="";
  if(!rows.length){
   const d=document.createElement("div");d.className="lbEmpty";
-  d.textContent="還沒有任何成績，完成一關就會上榜！";el.appendChild(d);return;
+  d.textContent=T("lbEmpty");el.appendChild(d);return;
  }
  const medals=["🥇","🥈","🥉"];
  rows.forEach((r,i)=>{
@@ -241,48 +491,48 @@ function renderBoard(el,rows){
   const name=document.createElement("span");name.className="lbName";name.textContent=r.name;
   const score=document.createElement("span");score.className="lbScore";score.textContent=r.total+" 分";
   const sub=document.createElement("span");sub.className="lbSub";
-  sub.textContent=`通關 ${r.cleared}／5　🦴 ${r.badges}／19`;
+  sub.textContent=`${T("cleared")} ${r.cleared}／5　🦴 ${r.badges}／19`;
   row.append(rank,name,score,sub);el.appendChild(row);
  });
 }
 function leaderboard(){
  mode="rank";dog=null;run=null;
- showCard(`<h2>全球榜單 🏆</h2>
- <p class="small">成績為五關最高分合計（滿分 1500），完成任一關卡後自動更新。</p>
- <input id="nick" maxlength="12" placeholder="輸入你的暱稱（最多 12 字）" aria-label="暱稱">
- <button id="saveNick">儲存暱稱並上傳成績</button>
+ showCard(`<h2>${T("lbTitle")}</h2>
+ <p class="small">${T("lbSub")}</p>
+ <input id="nick" maxlength="12" placeholder="${T("lbPlaceholder")}" aria-label="nickname">
+ <button id="saveNick">${T("lbSave")}</button>
  <p class="small" id="lbNote"></p>
  <div id="board" class="lbList"></div>
- <button id="back" class="quiet">返回主選單</button>`);
+ <button id="back" class="quiet">${T("backMenu")}</button>`);
  $("nick").value=profile.nickname||"";
  const note=t=>{const el=$("lbNote");if(el)el.textContent=t};
  const showLocal=()=>{
   if(mode!=="rank")return;
   renderBoard($("board"),loadLocalBoard());
-  note(hasRuntime?"全球榜單連線中…以下先顯示本機榜單。":"目前為本機榜單（僅此瀏覽器）。開啟線上版才會與所有玩家共用全球榜單。");
+  note(hasRuntime?T("lbConnecting"):T("lbLocal"));
  };
  const showGlobal=async()=>{
   const rows=await fetchGlobal();
   if(mode!=="rank")return;
   if(rows){
    renderBoard($("board"),rows);
-   note(LBuid?"全球榜單：與所有玩家共用，完成關卡後自動更新成績。":"全球榜單（唯讀）：請先登入才能上傳成績。");
+   note(LBuid?T("lbGlobal"):T("lbReadOnly"));
   }else showLocal();
  };
  showLocal();
  lbReady.then(ok=>{if(ok)showGlobal()});
  $("saveNick").onclick=async()=>{
   const name=cleanName($("nick").value);
-  if(!name){note("請先輸入暱稱。");return}
+  if(!name){note(T("lbNeedName"));return}
   profile.nickname=name;persist();
-  const btn=$("saveNick");btn.disabled=true;btn.textContent="上傳中…";
+  const btn=$("saveNick");btn.disabled=true;btn.textContent=T("lbSending");
   const uploaded=await submitScore();
   if(mode!=="rank")return;
-  btn.disabled=false;btn.textContent="儲存暱稱並上傳成績";
-  if(uploaded){note("成績已上傳全球榜單 ✓");showGlobal()}
+  btn.disabled=false;btn.textContent=T("lbSave");
+  if(uploaded){note(T("lbSent"));showGlobal()}
   else{
    showLocal();
-   note(hasRuntime?"已儲存到本機榜單；全球榜單需登入或暫時無法連線。":"已儲存到本機榜單 ✓（開啟線上版才會上傳全球榜單）");
+   note(hasRuntime?T("lbSavedLocalOnline"):T("lbSavedLocal"));
   }
  };
  $("back").onclick=menu;
@@ -310,7 +560,7 @@ function initAudio(){
    for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
   }
   nextNote=audio.currentTime+.02;return true;
- }catch(e){say("此環境無法播放聲音。");return false}
+ }catch(e){say(T("noAudio"));return false}
 }
 function tone(f,t,d=.15,type="sine",vol=.025,end=0){
  if(!audio||audio.state!=="running")return;
@@ -407,7 +657,7 @@ function audioButton(id,kind){
  $(id).onclick=()=>{
   const was=kind==="music"?musicOn:fxOn,enabled=!was&&initAudio();
   if(kind==="music")musicOn=enabled;else fxOn=enabled;
-  $(id).textContent=(kind==="music"?"音樂":"音效")+"："+(enabled?"開":"關");
+  $(id).textContent=(kind==="music"?T("music"):T("fx"))+T("colon")+(enabled?T("on"):T("off"));
   $(id).setAttribute("aria-pressed",String(enabled));
   if(enabled){musicTheme=-1;if(kind==="fx")fx("coin")}
   if(!musicOn&&!fxOn&&audio)audio.suspend().catch(()=>{});
@@ -552,8 +802,8 @@ function begin(index,resume=false){
  $("title").textContent=`${stage+1}．${L[stage].name}`;
  musicTheme=-1;unlockAudio();last=performance.now();
  if(!profile.guided)firstGuide();
- else if(resume)say("從最近啟用的狗屋出發，已收集物品保留。",3);
- else if(stage<2)hint("start","點小島跳躍 · 空中再點一下二段跳");
+ else if(resume)say(T("resumeToast"),3);
+ else if(stage<2)hint("start",T("hintStart"));
 }
 function showCard(html){
  clearInput();clearHint();
@@ -569,90 +819,73 @@ function hideCard(){
 }
 function firstGuide(){
  mode="tutorial";
- showCard(`<h2>準備出發！🐾</h2>
+ showCard(`<h2>${T("tutTitle")}</h2>
  <div class="tutorial">
-  <div>① <strong>點小島跳躍</strong><br>直接點想去的小島，跳躍距離不限。</div>
-  <div>② <strong>空中再點一下二段跳</strong><br>每次跳躍限一次，目的地不變；觸發時會出現小氣圈。</div>
-  <div>③ <strong>進狗屋補滿生命</strong><br>站在狗屋小島上，點狗屋或「進狗屋」按鈕。</div>
+  <div>${T("tut1")}</div>
+  <div>${T("tut2")}</div>
+  <div>${T("tut3")}</div>
  </div>
- <p class="small">續玩從最近啟用的狗屋出發，已收集金幣與徽章保留。<br>左下地圖僅供查看，五關都能自由選擇。</p>
- <button id="guideGo">開始冒險</button>`);
+ <p class="small">${T("tutNote")}</p>
+ <button id="guideGo">${T("tutGo")}</button>`);
  $("guideGo").onclick=()=>{
   profile.guided=true;persist();resumePlay();
-  hint("start","點小島跳躍 · 空中再點一下二段跳",true);
+  hint("start",T("hintStart"),true);
  };
 }
 function help(){
- return `<details><summary>操作與冒險規則</summary>
- 點小島跳躍，距離不限。岸上點水面跳入水中，水中點水面游過去。<br>
- 手機：空中再點一下遊戲畫面觸發二段跳，目的地不變；每次跳躍限一次。<br>
- 方向鍵／WASD：移動。空白鍵：跳躍與二段跳。<br>
- E：下一座島。Q：徽章岔路。F：進狗屋。P／Esc：暫停。<br>
- 左下角為全關地圖，顯示角色、狗屋、未收集徽章與終點；不能點地圖傳送。<br>
- 站在狗屋小島上，點狗屋或「進狗屋」即可入屋補滿生命。<br>
- 游泳速度為走路的 70%。榴槤與尖刺扣一顆心，並提供 1.5 秒無敵時間；漩渦只減速。<br>
- 榴槤與尖刺會大範圍來回巡游；第二關部分榴槤忽大忽小，第三關則是漩渦忽大忽小。<br>
- 徽章與金幣不會出現在同一座島；第四、五關的徽章岔路離主線更遠，中途島還有裂痕。<br>
- 每一關都有虛線標示的地圖邊界，游到或跳到邊界會被擋下。<br>
- 岩漿扣一顆心並送回啟用的狗屋，不自動補血。生命用完，本關重來，永久收藏保留。<br>
- 裂痕平台踩上兩秒後崩塌，踩上後第六秒恢復。移動平台會帶著角色一起移動。<br>
- 彈跳平台跨過一座島，落到下下座島；必要收藏、狗屋與岔路入口不會被自動跳過。<br>
- 收齊徽章並抵達終點即可通關。接近終點若缺少徽章，可按「返回未收集徽章處」直接返回。<br>
- 續玩會從最近啟用的狗屋出發，保留已收集金幣、徽章、生命與時間；不保留離開時的位置。<br>
- 五關全部開放；開始另一場冒險會取代續玩存檔，永久收藏與最高分保留。<br>
- 完成任一關卡後，五關最高分合計會自動更新到榜單；在「全球榜單」頁可輸入或修改暱稱。<br>
- 音樂與音效可分別開啟，全部由程式合成；每關有柔和主題音樂，游泳時有輕柔划水聲。<br>
- 只有按暫停或 P／Esc 才進入暫停選單；切到背景不補算離開期間的時間與傷害。</details>`;
+ return `<details><summary>${T("helpTitle")}</summary>${T("helpBody")}</details>`;
 }
 function menu(){
  if(["playing","paused","sleep","tutorial"].includes(mode))save();
  mode="menu";dog=null;run=null;stage=0;build(0);cam.x=0;cam.y=-H*.6;
  clearHint();toastTime=0;$("toast").style.opacity=0;
- $("title").textContent="Meatball 的尋寶冒險";
- showCard(`<canvas id="portrait" width="300" height="300" aria-label="白色金斑鬥牛犬 Meatball"></canvas>
- <h2>Meatball 的尋寶冒險</h2><p>五座奇妙島嶼，十九枚骨頭徽章。<br>背上背包，一起去尋寶！</p>
- ${profile.current?`<button id="continue">繼續正式冒險</button><p class="small">${L[profile.current.level].name}｜從最近啟用的狗屋出發<br>已收集金幣與徽章保留</p>`:""}
- <button id="choose">自由選擇關卡</button><button id="rank" class="quiet">🏆 全球榜單</button><button id="album" class="quiet">徽章收藏冊</button>${help()}
+ $("title").textContent=T("gameTitle");
+ showCard(`<canvas id="portrait" width="300" height="300" aria-label="Meatball"></canvas>
+ <h2>${T("gameTitle")}</h2><p>${T("menuIntro")}</p>
+ ${profile.current?`<button id="continue">${T("contGame")}</button><p class="small">${L[profile.current.level].name}${T("contSub")}</p>`:""}
+ <button id="choose">${T("choose")}</button><button id="rank" class="quiet">${T("rank")}</button><button id="album" class="quiet">${T("album")}</button>${help()}
+ <div class="langRow">${["zh","ja","en"].map(c=>`<button class="quiet lang ${lang===c?"on":""}" data-lang="${c}">${LANG_NAMES[c]}</button>`).join("")}</div>
  <p class="small ${storageOK?"":"warning"}" data-storage-note>${storageNote()}</p>
- <p class="small" style="opacity:.72">遊戲版本 ${VERSION}</p>`);
+ <p class="small" style="opacity:.72">${T("version")} ${VERSION}</p>`);
  const p=$("portrait").getContext("2d");p.translate(150,241);drawDog(p,{face:4,walk:0},2.2);
  if($("continue"))$("continue").onclick=()=>begin(profile.current.level,true);
+ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;profile.lang=lang;persist();applyLang();menu()});
  $("choose").onclick=mapMenu;$("rank").onclick=leaderboard;$("album").onclick=album;storageUI();
 }
 function mapMenu(){
  mode="menu";dog=null;run=null;
- showCard(`<h2>五站尋寶地圖 🗺️</h2><p class="small">五關全部開放，選一站出發吧！</p>
+ showCard(`<h2>${T("mapMenuTitle")}</h2><p class="small">${T("mapMenuSub")}</p>
  <div class="levels">${L.map((l,i)=>`<button class="level" data-level="${i}">
  <strong>${l.icon} ${i+1}．${l.name} ${profile.cleared[i]?"✓":""}</strong>
- <span>最高分 ${profile.best[i]}／${l.coins*10}　收藏 ${profile.collection[i].filter(Boolean).length}／${l.bones}<br>${l.house}・${l.rests} 座途中狗屋</span></button>`).join("")}</div>
- <button id="back" class="quiet">返回主選單</button>`);
+ <span>${T("best")} ${profile.best[i]}／${l.coins*10}　${T("collect")} ${profile.collection[i].filter(Boolean).length}／${l.bones}<br>${l.house}・${l.rests} ${T("resthouse")}</span></button>`).join("")}</div>
+ <button id="back" class="quiet">${T("backMenu")}</button>`);
  document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>intro(Number(b.dataset.level)));
  $("back").onclick=menu;
 }
 function intro(i){
  mode="story";
  showCard(`<div style="font-size:44px">${L[i].icon}</div><h2>${L[i].name}</h2><p>${L[i].tip}</p>
- <p>收齊 ${L[i].bones} 枚骨頭徽章並抵達終點。</p>
- ${profile.current?'<p class="small">從頭開始會取代正式續玩存檔；永久收藏及最高分保留。</p>':""}
- ${profile.current?.level===i?'<button id="continue">繼續這一關</button><p class="small">從最近啟用的狗屋出發，已收集物品保留。</p>':""}
- <button id="start">從頭開始</button><button id="back" class="quiet">返回地圖</button>`);
+ <p>${T("introGoal1")}${L[i].bones}${T("introGoal2")}</p>
+ ${profile.current?`<p class="small">${T("introWarn")}</p>`:""}
+ ${profile.current?.level===i?`<button id="continue">${T("contLevel")}</button><p class="small">${T("resumeSub")}</p>`:""}
+ <button id="start">${T("startOver")}</button><button id="back" class="quiet">${T("backMap")}</button>`);
  if($("continue"))$("continue").onclick=()=>begin(i,true);
  $("start").onclick=()=>{
   if(!profile.current){begin(i);return}
-  showCard(`<h2>開始新的冒險？</h2>
-   <p class="warning">將取代「${L[profile.current.level].name}」的續玩存檔。</p>
-   <p>永久收藏與最高分會保留。</p>
-   <button id="yes">開始 ${L[i].name}</button><button id="no" class="quiet">返回</button>`);
+  showCard(`<h2>${T("newAdvTitle")}</h2>
+   <p class="warning">${T("newAdvWarn1")}${L[profile.current.level].name}${T("newAdvWarn2")}</p>
+   <p>${T("newAdvKeep")}</p>
+   <button id="yes">${T("startBtn")}${L[i].name}</button><button id="no" class="quiet">${T("backBtn")}</button>`);
   $("yes").onclick=()=>begin(i);$("no").onclick=()=>intro(i);
  };
  $("back").onclick=mapMenu;
 }
 function album(){
  mode="album";dog=null;run=null;
- showCard(`<h2>骨頭徽章收藏冊 🦴</h2><p>永久收藏 ${profile.collection.flat().filter(Boolean).length}／19</p>
+ showCard(`<h2>${T("albumTitle")}</h2><p>${T("albumCount")} ${profile.collection.flat().filter(Boolean).length}／19</p>
  ${L.map((l,i)=>`<h3>${l.icon} ${l.name}</h3><div class="badges">${profile.collection[i].map(v=>`<span class="badge ${v?"":"empty"}" style="${v?`background:${BONE_THEMES[i].disc};border-color:${BONE_THEMES[i].edge}`:""}" aria-label="${v?"已收藏":"未收藏"}">${v?"🦴":"?"}</span>`).join("")}</div>`).join("")}
- <p class="small">永久收藏保留；重玩仍需收齊本關徽章。</p>
- <p class="small" data-storage-note>${storageNote()}</p><button id="back">返回主選單</button>`);
+ <p class="small">${T("albumNote")}</p>
+ <p class="small" data-storage-note>${storageNote()}</p><button id="back">${T("backMenu")}</button>`);
  $("back").onclick=menu;
 }
 function resumePlay(){
@@ -661,14 +894,14 @@ function resumePlay(){
 function pause(){
  if(mode!=="playing")return;
  save();mode="paused";
- showCard(`<h2>暫停冒險 ☕</h2><p>${L[stage].name}<br>徽章 ${count("bone")}／${L[stage].bones}　${count("coin")*10} 分　${timeText(run.time)}</p>
- <p class="small">若離開後續玩，將從最近啟用的狗屋出發；已收集物品保留。</p>
- <button id="resume">繼續冒險</button><button id="restart" class="gold">重玩本關</button><button id="home" class="quiet">主選單</button>
+ showCard(`<h2>${T("pauseTitle")}</h2><p>${L[stage].name}<br>${T("badgeWord")} ${count("bone")}／${L[stage].bones}　${count("coin")*10} ${T("pts")}　${timeText(run.time)}</p>
+ <p class="small">${T("pauseNote")}</p>
+ <button id="resume">${T("resume")}</button><button id="restart" class="gold">${T("restart")}</button><button id="home" class="quiet">${T("menuBtn")}</button>
  ${help()}<p class="small" data-storage-note>${storageNote()}</p>`);
  $("resume").onclick=resumePlay;$("home").onclick=menu;
  $("restart").onclick=()=>{
-  showCard(`<h2>重新開始這一關？</h2><p>本次收集與狗屋進度會重置。<br>永久收藏與最高分保留。</p>
-  <button id="yes">重新開始</button><button id="no" class="quiet">繼續原本冒險</button>`);
+  showCard(`<h2>${T("restartTitle")}</h2><p>${T("restartNote")}</p>
+  <button id="yes">${T("restartYes")}</button><button id="no" class="quiet">${T("restartNo")}</button>`);
   $("yes").onclick=()=>begin(stage);$("no").onclick=resumePlay;
  };
 }
@@ -677,7 +910,7 @@ function sleep(){
  const p=islands[dog.support];if(!p?.station)return;
  p.visited=true;run.checkpoint=p.id;run.lives=3;save();mode="sleep";fx("house");
  showCard(`<h2>${L[stage].house} 💤</h2><canvas id="room" class="scene" width="720" height="400"></canvas>
- <p>生命補滿 ♥♥♥<br>睡飽再繼續冒險。</p><button id="wake">起床繼續冒險</button><button id="home" class="quiet">主選單</button>`);
+ <p>${T("sleepNote")}</p><button id="wake">${T("wake")}</button><button id="home" class="quiet">${T("menuBtn")}</button>`);
  drawRoom($("room").getContext("2d"),false);
  $("wake").onclick=()=>{
   Object.assign(dog,{x:p.x+40,y:p.y+28,z:0,vz:0,state:"land",support:p.id,jumps:0,auto:null,swimTo:null,bounceWait:0,inv:1.5,doubleGlow:0});
@@ -689,8 +922,8 @@ function gameOver(){
  mode="lost";
  profile.current={level:stage,checkpoint:0,lives:3,time:0,deaths:0,progress:0,taken:[],visited:[0]};
  persist();
- showCard(`<h2>再試一次，Meatball 💛</h2><p>生命用完，本關從頭開始。<br>永久收藏與最高分不會消失。</p>
- <button id="retry">重玩本關</button><button id="home" class="quiet">主選單</button>`);
+ showCard(`<h2>${T("overTitle")}</h2><p>${T("overNote")}</p>
+ <button id="retry">${T("retry")}</button><button id="home" class="quiet">${T("menuBtn")}</button>`);
  $("retry").onclick=()=>begin(stage);$("home").onclick=menu;
 }
 function complete(){
@@ -699,21 +932,21 @@ function complete(){
  profile.best[stage]=Math.max(profile.best[stage],score);
  profile.cleared[stage]=true;profile.current=null;persist();fx("win");
  submitScore();
- showCard(`<h2>尋寶成功 🏆</h2><p>${l.name}<br>
- 徽章 ${count("bone")}／${l.bones}　金幣 ${count("coin")}／${l.coins}<br>${score} 分　${timeText(run.time)}</p>
- <p class="small">${storageOK?"通關及最高分已儲存。":"通關及最高分已在本次遊玩中保留，無法永久儲存。"}</p>
- <p class="small">${profile.nickname?`榜單成績已以「${profile.nickname}」更新。`:"尚未設定暱稱，成績以「匿名玩家」列入榜單；可在全球榜單頁輸入暱稱。"}</p>
- <button id="next">${stage===4?"帶著寶藏回家":"前往下一關"}</button>
- <button id="map" class="gold">自由選擇關卡</button><button id="rank" class="quiet">🏆 全球榜單</button><button id="home" class="quiet">主選單</button>`);
+ showCard(`<h2>${T("winTitle")}</h2><p>${l.name}<br>
+ ${T("badgeWord")} ${count("bone")}／${l.bones}　${T("coinWord")} ${count("coin")}／${l.coins}<br>${score} ${T("pts")}　${timeText(run.time)}</p>
+ <p class="small">${storageOK?T("winSaved"):T("winNoSave")}</p>
+ <p class="small">${profile.nickname?`${T("winNick1")}${profile.nickname}${T("winNick2")}`:T("winNoNick")}</p>
+ <button id="next">${stage===4?T("goHome"):T("nextLevel")}</button>
+ <button id="map" class="gold">${T("choose")}</button><button id="rank" class="quiet">${T("rank")}</button><button id="home" class="quiet">${T("menuBtn")}</button>`);
  $("next").onclick=()=>stage===4?ending():intro(stage+1);
  $("map").onclick=mapMenu;$("rank").onclick=leaderboard;$("home").onclick=menu;
 }
 function ending(){
  mode="ending";
- showCard(`<h2>晚安，Meatball 🌙</h2><canvas id="room" class="scene" width="720" height="400"></canvas>
- <p>背包放好，寶藏收好。<br>夢裡還有西瓜、甜甜圈與小小城堡。</p>
- <p class="small">最高分合計 ${profile.best.reduce((a,b)=>a+b,0)}／1500</p>
- <button id="album">打開收藏冊</button><button id="home" class="quiet">主選單</button>`);
+ showCard(`<h2>${T("endTitle")}</h2><canvas id="room" class="scene" width="720" height="400"></canvas>
+ <p>${T("endNote")}</p>
+ <p class="small">${T("endTotal")} ${profile.best.reduce((a,b)=>a+b,0)}／1500</p>
+ <button id="album">${T("openAlbum")}</button><button id="home" class="quiet">${T("menuBtn")}</button>`);
  drawRoom($("room").getContext("2d"),true);
  $("album").onclick=album;$("home").onclick=menu;
 }
@@ -726,7 +959,7 @@ function burst(x,y,color,n=8){
 function doubleFeedback(){
  dog.doubleGlow=.38;
  burst(dog.x,dog.y-dog.z-12,"#fff1bf",6);fx("double");
- hint("doubleUsed","二段跳成功！落地後可再次使用。",true);
+ hint("doubleUsed",T("hintDouble"),true);
 }
 function facing(dx,dy){
  const n=Math.hypot(dx,dy);if(n<.04)return;
@@ -735,8 +968,8 @@ function facing(dx,dy){
 }
 function activate(p){
  if(!p.station||p.visited)return;
- p.visited=true;run.checkpoint=p.id;save();fx("house");say("狗屋已啟用");
- hint("house","點狗屋或「進狗屋」，一鍵休息補滿生命");
+ p.visited=true;run.checkpoint=p.id;save();fx("house");say(T("houseOn"));
+ hint("house",T("hintHouse"));
 }
 function collect(){
  let changed=false;
@@ -756,7 +989,7 @@ function die(){
  dog.dead=.7;dog.auto=null;dog.swimTo=null;mark=null;
  run.lives--;run.deaths++;clearInput();fx("lava");burst(dog.x,dog.y,"#ffc780",18);
  if(run.lives>0){
-  save();say(stage<2?"落入岩漿！回狗屋休息可補血。":"岩漿傷害 −♥",2);
+  save();say(stage<2?T("lavaLong"):T("lavaShort"),2);
  }
 }
 function waterHurt(h){
@@ -778,7 +1011,7 @@ function waterHurt(h){
   dog.x=p.x;dog.y=p.y;land(p);
  }
  dog.x=clamp(dog.x,bounds.left+25,bounds.right-25);dog.y=clamp(dog.y,bounds.top+25,bounds.bottom-25);
- save();say((h.type==="durian"?"榴槤":"尖刺")+"傷害 −♥");
+ save();say(h.type==="durian"?T("hurtDurian"):T("hurtSpike"));
 }
 function bounceTarget(p){
  const first=islands[p.next];if(!first)return null;
@@ -791,11 +1024,11 @@ function land(p){
  Object.assign(dog,{z:0,vz:0,state:"land",support:p.id,jumps:0,swimTo:null,bounceWait:0,doubleGlow:0});
  swimSoundTimer=0;run.progress=Math.max(run.progress,p.node);activate(p);
  if(p.fragile&&p.crack<0){
-  p.crack=0;hint("fragile","裂痕平台：兩秒後崩塌，快跳走！",true);
+  p.crack=0;hint("fragile",T("hintFragile"),true);
  }
- if(p.moving)hint("moving","移動島會帶著你移動；點目的地跳過去。",true);
+ if(p.moving)hint("moving",T("hintMoving"),true);
  if(p.bounce&&p.next!==null){
-  dog.bounceWait=.35;hint("bounce","彈跳平台：直接跨到下下座島！",true);
+  dog.bounceWait=.35;hint("bounce",T("hintBounce"),true);
  }
  burst(dog.x,dog.y,"#ffefd2",4);fx("land");
 }
@@ -805,7 +1038,7 @@ function touchSurface(){
  if(L[stage].lava){die();return}
  Object.assign(dog,{state:"swim",z:0,vz:0,support:null,jumps:0,bounceWait:0,doubleGlow:0});
  swimSoundTimer=.3;fx("splash");burst(dog.x,dog.y,"#d7f4ef",12);
- hint("swim","點水面游泳 · 點小島跳上岸 · 避開水面障礙");
+ hint("swim",T("hintSwim"));
 }
 function autoJump(x,y,p=null,bounce=false){
  if(!p){x=clamp(x,bounds.left+25,bounds.right-25);y=clamp(y,bounds.top+25,bounds.bottom-25)}
@@ -859,7 +1092,7 @@ function returnMissing(){
  clearInput();p.gone=false;p.crack=-1;mark=null;
  Object.assign(dog,{x:p.x,y:p.y+15,z:0,vz:0,state:"land",support:p.id,jumps:0,auto:null,swimTo:null,bounceWait:0,inv:1.5,doubleGlow:0});
  cam.x=p.x;cam.y=p.y-anchor();collect();save();
- say(target.branch?"已返回岔路入口，沿金色虛線尋找徽章。":"已返回未收集徽章的小島。");
+ say(target.branch?T("backFork"):T("backBadge"));
 }
 function hazScale(h){return h.pulse?1+.45*Math.sin(clock*1.6+h.phase):1}
 function update(dt){
@@ -943,7 +1176,7 @@ function update(dt){
  const bx2=clamp(d.x,bounds.left+10,bounds.right-10),by2=clamp(d.y,bounds.top+10,bounds.bottom-10);
  if(bx2!==d.x||by2!==d.y){
   d.x=bx2;d.y=by2;
-  if(d.state!=="air")hint("bound","已到地圖邊界，回到路線上吧！",true);
+  if(d.state!=="air")hint("bound",T("hintBound"),true);
  }
  if(d.state==="swim"){
   if(swimmingMoved){
@@ -1325,7 +1558,7 @@ function drawRoom(ctx,home){
  }
  text(ctx,"Z",464,176,26,"#8f7863");text(ctx,"z",491,145,20,"#8f7863");text(ctx,"z",515,119,15,"#8f7863");
  box(ctx,257,43,337,49,10,"#fff1d7","#a78c68",2);
- text(ctx,home?"歡迎回家，Meatball":L[stage].house,425,75,22,"#8c7056");
+ text(ctx,home?T("welcomeHome"):L[stage].house,425,75,22,"#8c7056");
 }
 const sx=x=>x-cam.x+W/2,sy=y=>y-cam.y;
 function background(){
@@ -1478,7 +1711,7 @@ function drawIsland(p){
    poly(c,[[x+11,y-80],[x+65,y-64],[x+11,y-46]],"#e3bf72","#9f7e43",2);
    bone(c,x+31,y-64,.4);
   }
-  text(c,worldStage===4?"城堡出口":"本關終點",x,y+ry+23,14);
+  text(c,worldStage===4?T("castleExit"):T("goal"),x,y+ry+23,14);
  }
  c.restore();
 }
@@ -1564,9 +1797,9 @@ function context(){
  if(mode==="playing"&&dog&&dog.dead<=0){
   const p=islands[dog.support];
   if(dog.state==="land"&&p?.station){
-   contextAction=sleep;$("context").textContent="🏠 進狗屋 · 補滿生命";
+   contextAction=sleep;$("context").textContent=T("ctxHouse");
   }else if(dog.y<main[main.length-1].y+240&&count("bone")<L[stage].bones){
-   contextAction=returnMissing;$("context").textContent="🦴 返回未收集徽章處";
+   contextAction=returnMissing;$("context").textContent=T("ctxReturn");
   }
  }
  $("context").style.display=contextAction?"block":"none";
@@ -1634,10 +1867,10 @@ function draw(){
  c.globalAlpha=1;
  if(run&&dog){
   const life=clamp(run.lives,0,3),l=L[run.level];
-  $("stats").textContent=`${"♥".repeat(life)}${"♡".repeat(3-life)}　🦴 ${count("bone")}/${l.bones}　金幣 ${count("coin")}　${count("coin")*10} 分　${timeText(run.time)}`;
+  $("stats").textContent=`${"♥".repeat(life)}${"♡".repeat(3-life)}　🦴 ${count("bone")}/${l.bones}　${T("coins")} ${count("coin")}　${count("coin")*10} ${T("pts")}　${timeText(run.time)}`;
   $("bar").style.width=run.progress/l.count*100+"%";
  }else{
-  $("stats").textContent=`五關自由選擇　永久徽章 ${profile.collection.flat().filter(Boolean).length}／19`;
+  $("stats").textContent=`${T("freePlay")}　${T("badgesWord")} ${profile.collection.flat().filter(Boolean).length}／19`;
   $("bar").style.width=profile.cleared.filter(Boolean).length/5*100+"%";
  }
  drawMini();context();
@@ -1734,7 +1967,7 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
-resize();persist();menu();requestAnimationFrame(frame);
+resize();persist();applyLang();menu();requestAnimationFrame(frame);
 })();
 </script>
 </body>
